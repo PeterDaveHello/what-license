@@ -16,8 +16,11 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "lint": "eslint .",
+    "format": "prettier --check .",
+    "format:fix": "prettier --write .",
     "licenses:refresh": "node scripts/refresh-spdx.mjs",
-    "licenses:verify": "node scripts/verify-license-data.mjs"
+    "licenses:verify": "node scripts/verify-license-data.mjs",
+    "licenses:update-readme": "node scripts/update-supported-list.mjs"
   },
   "keywords": [
     "license",
