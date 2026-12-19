@@ -14,6 +14,7 @@ import {
 } from '../src/data/spdx-license-ids.generated'
 import { legacyAliases } from '../src/data/legacy-aliases'
 import { namedHeaderAliases } from '../src/data/license-header-aliases'
+import { normalizeLoose } from '../src/core/normalize'
 
 describe('generated SPDX data', () => {
   it('contains the phase-one SPDX snapshot', () => {
@@ -100,6 +101,19 @@ describe('generated SPDX data', () => {
         expect(ids.has(candidate), alias.legacyId + ' -> ' + candidate).toBe(
           true,
         )
+      }
+    }
+  })
+
+  it('keeps curated header aliases unambiguous after normalization', () => {
+    const owners = new Map<string, string>()
+
+    for (const alias of namedHeaderAliases) {
+      for (const text of alias.aliases) {
+        const key = normalizeLoose(text.replace(/\+/g, ' plus '))
+        const owner = owners.get(key)
+        expect(owner === undefined || owner === alias.licenseId, key).toBe(true)
+        owners.set(key, alias.licenseId)
       }
     }
   })
