@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { detectSpdxIdentifier } from '../src/core/detect-spdx'
+import { rankLicenses } from '../src/core/rank'
 import * as sourceLiterals from '../src/core/source-literals'
 import {
   hasValidSpdxExpressionShape,
@@ -189,6 +190,12 @@ describe('SPDX identifier detection', () => {
             'MIT',
             'Apache-2.0',
           ])
+          expect(
+            rankLicenses(input, licenses, { includeDiffs: false }),
+          ).toMatchObject({
+            spdxExpression: 'MIT AND Apache-2.0',
+            results: [],
+          })
         },
       )
 
@@ -284,6 +291,18 @@ describe('SPDX identifier detection', () => {
         })
       })
 
+      it('does not rank a declaration after a source semicolon as MIT alone', () => {
+        const input =
+          '/* SPDX-License-Identifier: MIT */ const x = 1 /* note */; /* SPDX-License-Identifier: Apache-2.0 */'
+        expect(
+          rankLicenses(input, licenses, { includeDiffs: false }),
+        ).toMatchObject({
+          inputType: 'spdx-expression',
+          spdxExpression: 'MIT AND Apache-2.0',
+          results: [],
+        })
+      })
+
       it.each([
         '; /* SPDX-License-Identifier: Apache-2.0 */',
         '; const x = 1 /* note */; /* SPDX-License-Identifier: Apache-2.0 */',
@@ -304,6 +323,23 @@ describe('SPDX identifier detection', () => {
         },
       )
     })
+
+    it.each([
+      '/* SPDX-License-Identifier: MIT */ /* SPDX-License-Identifier: Apache-2.0 */',
+      '/* SPDX-License-Identifier: MIT */\nconst x = 1; // SPDX-License-Identifier: Apache-2.0',
+      '/* SPDX-License-Identifier: MIT */ let x = 1; --x; /* SPDX-License-Identifier: Apache-2.0 */',
+    ])(
+      'does not rank multiple declarations as one exact license: %s',
+      (input) => {
+        expect(
+          rankLicenses(input, licenses, { includeDiffs: false }),
+        ).toMatchObject({
+          inputType: 'spdx-expression',
+          spdxExpression: 'MIT AND Apache-2.0',
+          results: [],
+        })
+      },
+    )
 
     it.each([
       '/* SPDX-License-Identifier: MIT */ /* SPDX-License-Identifier: Apache-2.0 */',
