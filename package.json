@@ -14,6 +14,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "lint": "eslint .",
     "licenses:refresh": "node scripts/refresh-spdx.mjs",
     "licenses:verify": "node scripts/verify-license-data.mjs"
